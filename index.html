@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СОР № 2 — 3D-моделирование и анимация (7 класс)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fff;
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      border-left: 4px solid var(--warn);
+      color: #78350f;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-block {
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    .topbar-item {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .timer {
+      background: #1e293b;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 1.1rem;
+      color: #38bdf8;
+    }
+
+    .timer.danger {
+      color: #fca5a5;
+      background: #7f1d1d;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .q-num {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .q-pts {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .option-item:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .option-item input {
+      margin-top: 4px;
+      transform: scale(1.15);
+      cursor: pointer;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .match-row:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 640px) {
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .score-box {
+      text-align: center;
+      padding: 20px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      margin-bottom: 18px;
+    }
+
+    .score-big {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .sync-status {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.93rem;
+      margin-bottom: 14px;
+      text-align: center;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+
+    .sync-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #86efac;
+    }
+
+    .sync-err {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-color: #fca5a5;
+    }
+
+    .cheat-alert {
+      background: var(--bad-bg);
+      border: 1px solid #f87171;
+      color: var(--bad);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .review-item {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .review-ok {
+      background: var(--ok-bg);
+      border-color: #86efac;
+    }
+
+    .review-bad {
+      background: var(--bad-bg);
+      border-color: #fca5a5;
+    }
+
+    .watermark {
+      text-align: right;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ ВО ВРЕМЯ ТЕСТА -->
+  <div id="topbar" class="topbar hidden">
+    <div class="topbar-item" id="topStudentInfo">Ученик: —</div>
+    <div class="topbar-item" id="topVariantInfo">Вариант: —</div>
+    <div class="topbar-item" id="topCheatInfo">Нарушения вкладок: 0</div>
+    <div class="timer" id="timerDisplay">20:00</div>
+  </div>
+
+  <div class="container">
+    <!-- ЭКРАН СТАРТА -->
+    <div id="startScreen" class="card">
+      <h1>Суммативное оценивание за раздел «3D-моделирование» (СОР № 2)</h1>
+      <div class="subtitle">Информатика и искусственный интеллект • 7 класс • Tinkercad и Sim Lab</div>
+
+      <div class="meta-badges">
+        <span class="badge">Цели: 7.3.2.1, 7.1.1.1, 7.3.2.2</span>
+        <span class="badge">Время: 20 минут</span>
+        <span class="badge">Максимум: 10 баллов</span>
+        <span class="badge">Индивидуальный вариант</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="studentName">Фамилия и имя ученика *</label>
+          <input type="text" id="studentName" placeholder="Например: Алимов Арман" autocomplete="off" />
+        </div>
+        <div>
+          <label class="field-label" for="studentClass">Класс</label>
+          <select id="studentClass">
+            <option value="7 «Б»">7 «Б»</option>
+            <option value="7 «А»">7 «А»</option>
+            <option value="7 «В»">7 «В»</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="notice">
+        <strong>Правила и защита от списывания:</strong><br />
+        1. Для каждого ученика формируется свой набор заданий из банка и собственный порядок ответов.<br />
+        2. Копирование текста, вызов контекстного меню и переключение на другие вкладки/окна фиксируются автоматически и отправляются в таблицу учителя.<br />
+        3. Задания 1–6 оцениваются по <strong>1 баллу</strong>, задания 7–8 (на соответствие) — по <strong>2 балла</strong>.
+      </div>
+
+      <button class="btn btn-block" onclick="startTest()">Начать выполнение СОР</button>
+    </div>
+
+    <!-- ЭКРАН ТЕСТА -->
+    <div id="quizScreen" class="hidden">
+      <div id="questionsContainer"></div>
+      <div class="card">
+        <button class="btn btn-block" onclick="finishTest(false)">Завершить работу и отправить результат</button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН РЕЗУЛЬТАТА -->
+    <div id="resultScreen" class="card hidden">
+      <h1>Результат СОР № 2</h1>
+      <div id="resultMeta" class="subtitle"></div>
+
+      <div id="syncStatusBox" class="sync-status">Отправка результатов в Google Таблицу учителя...</div>
+      <div id="cheatWarningBox" class="cheat-alert hidden"></div>
+
+      <div class="score-box">
+        <div>Итоговый результат</div>
+        <div class="score-big" id="finalScoreText">0 / 10 баллов</div>
+        <div id="finalPercentText" style="color: var(--muted); font-weight: 600;">0%</div>
+      </div>
+
+      <h3>Детализация по заданиям:</h3>
+      <div id="reviewContainer"></div>
+      <div class="watermark" id="sessionHash"></div>
+    </div>
+  </div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTquQ6Eql9RFBHipBbxTLZWgP9VU0umtmCcGbUGES51AoGQaDm2ZX5xZi6ZCq6SZ44/exec";
+
+  // Банк заданий по целям 7.3.2.1, 7.1.1.1, 7.3.2.2
+  const SINGLE_POOL = [
+    // Блок А: Применение компьютерных моделей (7.3.2.1)
+    {
+      goal: "7.3.2.1",
+      q: "Для чего инженеры и конструкторы создают компьютерную 3D-модель изделия перед его запуском в производство?",
+      options: [
+        "Чтобы проверить конструкцию, размеры и поведение объекта без затрат на реальные материалы",
+        "Только для того, чтобы сжать размер текстового документа",
+        "Чтобы отключить физические свойства объекта при печати",
+        "Чтобы заменить антивирусную защиту компьютера"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.1",
+      q: "Какой из перечисленных примеров показывает применение компьютерного 3D-моделирования в медицине?",
+      options: [
+        "Создание индивидуального 3D-протеза или модели челюсти по снимкам пациента",
+        "Подсчёт среднего балла в электронной таблице",
+        "Архивация папки с фотографиями",
+        "Настройка двухфакторной аутентификации"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.1",
+      q: "Чем компьютерная 3D-модель отличается от обычного плоского чертежа на бумаге?",
+      options: [
+        "Её можно вращать в трёх измерениях (X, Y, Z), масштабировать и испытывать в симуляторе",
+        "Она не имеет размеров и формы",
+        "Её нельзя изменить после создания",
+        "Она существует только в виде звукового файла"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.1",
+      q: "В какой сфере компьютерные 3D-модели используются для виртуального облёта будущего здания и проверки освещённости комнат?",
+      options: [
+        "Архитектура и строительство",
+        "Редактирование аудиозаписей",
+        "Шифрование паролей",
+        "Форматирование текстовых абзацев"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.1",
+      q: "Что такое виртуальное испытание (симуляция) компьютерной модели?",
+      options: [
+        "Проверка работы модели под действием физических сил (гравитации, столкновений, массы) на компьютере",
+        "Переименование файла проекта перед отправкой",
+        "Печать титульного листа на принтере",
+        "Смена цвета фона рабочего стола"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.1",
+      q: "Почему в аэрокосмической и автомобильной промышленности продувку кузова сначала проводят на 3D-модели?",
+      options: [
+        "Это быстрее, безопаснее и дешевле, чем строить десятки реальных опытных образцов",
+        "Потому что реальные автомобили не имеют объёма",
+        "Чтобы уменьшить разрешение экрана монитора",
+        "Потому что 3D-модель не подчиняется законам геометрии"
+      ],
+      correct: 0
+    },
+
+    // Блок Б: Инструменты 3D-редактора, примитивы, отверстия, выравнивание (7.1.1.1)
+    {
+      goal: "7.1.1.1",
+      q: "Какой режим в Tinkercad нужно назначить объекту, чтобы при группировке он вырезал полость в другой фигуре?",
+      options: [
+        "Отверстие (Hole)",
+        "Твёрдое тело (Solid)",
+        "Рабочая плоскость (Workplane)",
+        "Линейка (Ruler)"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.1.1.1",
+      q: "Какой инструмент Tinkercad позволяет точно отцентрировать два объекта относительно друг друга по осям X, Y или Z?",
+      options: [
+        "Выровнять (Align)",
+        "Отразить (Mirror)",
+        "Скрыть (Hide)",
+        "Экспорт (Export)"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.1.1.1",
+      q: "Что произойдёт в Tinkercad, если выделить сплошной куб и цилиндр в режиме «Отверстие» (Hole), а затем нажать «Сгруппировать» (Group)?",
+      options: [
+        "В кубе появится сквозное или глухое цилиндрическое отверстие",
+        "Оба объекта удалятся с рабочей плоскости",
+        "Цилиндр станет непрозрачным и увеличится в два раза",
+        "Рабочая плоскость повернётся на 180 градусов"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.1.1.1",
+      q: "Какой элемент интерфейса Tinkercad служит базовой поверхностью, на которую по умолчанию ставятся графические примитивы?",
+      options: [
+        "Рабочая плоскость (Workplane)",
+        "Шкала кадров (Timeline)",
+        "Строка формул",
+        "Панель слоёв"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.1.1.1",
+      q: "Какое действие позволяет получить симметричную копию сложной детали (например, левое крыло или вторую руку робота) в Tinkercad?",
+      options: [
+        "Дублирование (Ctrl+D) и инструмент «Отразить» (Mirror)",
+        "Перевод объекта в режим Hole без группировки",
+        "Нажатие кнопки Reset в симуляторе",
+        "Смена единицы сетки с миллиметров на дюймы"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.1.1.1",
+      q: "Что такое графический примитив в 3D-редакторе?",
+      options: [
+        "Базовая геометрическая объёмная фигура (куб, сфера, цилиндр, конус, тор), из которой строят сложные модели",
+        "Готовый видеоролик с озвучкой",
+        "Текстовый комментарий к программе",
+        "Ошибка при сохранении файла"
+      ],
+      correct: 0
+    },
+
+    // Блок В: 3D-анимация, положение, вращение, масштаб, Sim Lab (7.3.2.2)
+    {
+      goal: "7.3.2.2",
+      q: "Какие три базовых параметра преобразования объекта используются при настройке его состояния в 3D-редакторе и анимации?",
+      options: [
+        "Положение (Position), вращение (Rotation), масштаб (Scale)",
+        "Шрифт, выравнивание, интервал",
+        "Яркость, контрастность, резкость",
+        "Имя файла, расширение, дата создания"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.2",
+      q: "Какой статус в Tinkercad Sim Lab нужно задать платформе лабиринта или наклонной рампе, чтобы она оставалась неподвижной при запуске?",
+      options: [
+        "Static (Статичный)",
+        "Dynamic (Динамичный)",
+        "Invisible (Невидимый)",
+        "Random (Случайный)"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.2",
+      q: "Какое поведение в Sim Lab назначают шару или пластинам «домино», чтобы они катились, падали и сталкивались?",
+      options: [
+        "Dynamic (Динамичный)",
+        "Static (Статичный)",
+        "Locked (Заблокированный)",
+        "Flat (Плоский)"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.2",
+      q: "Что произойдёт при запуске Sim Lab, если наклонной рампе по ошибке оставить статус Dynamic вместо Static?",
+      options: [
+        "Рампа сама начнёт падать или сдвигаться под действием гравитации и удара шара",
+        "Шар перестанет реагировать на гравитацию",
+        "Все объекты автоматически сгруппируются в один куб",
+        "Таймер симуляции пойдёт в обратную сторону"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.2",
+      q: "Для чего в Sim Lab используется кнопка Reset после тестового запуска сцены?",
+      options: [
+        "Чтобы вернуть все объекты в исходное положение, вращение и масштаб до начала движения",
+        "Чтобы безвозвратно удалить проект из класса",
+        "Чтобы перевести все фигуры в режим отверстия",
+        "Чтобы закрыть браузер"
+      ],
+      correct: 0
+    },
+    {
+      goal: "7.3.2.2",
+      q: "Как изменение материала объекта (например, замена пенопласта на сталь) влияет на сцену в Sim Lab?",
+      options: [
+        "Меняется плотность и масса тела, что влияет на силу удара и инерцию при столкновении",
+        "Меняется только название файла в списке проектов",
+        "Объект превращается в плоский текст",
+        "Отключается сетка рабочей плоскости"
+      ],
+      correct: 0
+    }
+  ];
+
+  // 4 задания на соответствие (по 2 балла каждое, в каждом варианте выбираются 2 случайных)
+  const MATCH_POOL = [
+    {
+      goal: "7.1.1.1 / 7.3.2.2",
+      q: "Установите соответствие между параметром / инструментом 3D-редактора и его назначением:",
+      pairs: [
+        { left: "Положение (Position)", right: "Перемещение объекта по осям X, Y, Z" },
+        { left: "Вращение (Rotation)", right: "Изменение угла наклона или поворота объекта" },
+        { left: "Масштаб (Scale)", right: "Изменение размеров (длины, ширины, высоты) объекта" },
+        { left: "Отверстие (Hole)", right: "Вырезание полости при группировке с другой фигурой" }
+      ]
+    },
+    {
+      goal: "7.3.2.2",
+      q: "Установите соответствие между элементом сцены в Tinkercad Sim Lab и его правильной настройкой:",
+      pairs: [
+        { left: "Наклонная рампа или каркас лабиринта", right: "Режим Static (неподвижная опора)" },
+        { left: "Шар или ряд пластин «домино»", right: "Режим Dynamic (движется и сталкивается)" },
+        { left: "Кнопка Play", right: "Запуск физического моделирования во времени" },
+        { left: "Кнопка Reset", right: "Возврат всех тел в стартовую позицию" }
+      ]
+    },
+    {
+      goal: "7.1.1.1",
+      q: "Установите соответствие между инструментом Tinkercad и результатом его применения:",
+      pairs: [
+        { left: "Сгруппировать (Group)", right: "Объединение нескольких примитивов в единую деталь" },
+        { left: "Выровнять (Align)", right: "Точная центровка объектов по краям или серединам" },
+        { left: "Отразить (Mirror)", right: "Создание зеркальной симметрии объекта" },
+        { left: "Дублировать (Ctrl + D)", right: "Создание точной копии выбранного элемента" }
+      ]
+    },
+    {
+      goal: "7.3.2.1 / 7.3.2.2",
+      q: "Установите соответствие между проблемой при запуске Sim Lab и способом её исправления:",
+      pairs: [
+        { left: "Шар застревает в коридоре лабиринта", right: "Уменьшить масштаб шара или расширить проход" },
+        { left: "Шар не катится по платформе", right: "Изменить вращение (угол наклона) платформы" },
+        { left: "Падающее «домино» не достаёт до следующего", right: "Скорректировать положение (расстояние между деталями)" },
+        { left: "Подставка проваливается или улетает при ударе", right: "Переключить статус подставки на Static" }
+      ]
+    }
+  ];
+
+  let activeQuestions = [];
+  let timerInterval = null;
+  let secondsLeft = 20 * 60;
+  let testStarted = false;
+  let testFinished = false;
+  let cheatCount = 0;
+  let variantCode = "";
+
+  function xmur3(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function() {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    };
+  }
+
+  function mulberry32(a) {
+    return function() {
+      let t = (a += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffleWithRng(arr, rng) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  document.addEventListener("keydown", function(e) {
+    if (!testStarted || testFinished) return;
+    const key = e.key.toLowerCase();
+    if (
+      (e.ctrlKey && ["c", "x", "u", "s", "p", "a"].includes(key)) ||
+      (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+      e.key === "F12"
+    ) {
+      e.preventDefault();
+      registerCheat();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (document.hidden && testStarted && !testFinished) {
+      registerCheat();
+    }
+  });
+
+  window.addEventListener("blur", function() {
+    if (testStarted && !testFinished) {
+      registerCheat();
+    }
+  });
+
+  let lastCheatTime = 0;
+  function registerCheat() {
+    const now = Date.now();
+    if (now - lastCheatTime < 1500) return;
+    lastCheatTime = now;
+    cheatCount++;
+    document.getElementById("topCheatInfo").textContent = "Нарушения вкладок: " + cheatCount;
+    document.getElementById("topCheatInfo").style.color = "#fca5a5";
+  }
+
+  function startTest() {
+    const rawName = document.getElementById("studentName").value.trim();
+    const studentClass = document.getElementById("studentClass").value;
+
+    if (rawName.length < 3) {
+      alert("Введите фамилию и имя перед началом работы!");
+      return;
+    }
+
+    const salt = String(Date.now()).slice(-4);
+    const seedFn = xmur3(rawName.toLowerCase() + "_" + studentClass + "_" + salt);
+    const rng = mulberry32(seedFn());
+    variantCode = "V-" + (Math.floor(rng() * 9000) + 1000);
+
+    const blockA = shuffleWithRng(SINGLE_POOL.slice(0, 6), rng).slice(0, 2);
+    const blockB = shuffleWithRng(SINGLE_POOL.slice(6, 12), rng).slice(0, 2);
+    const blockC = shuffleWithRng(SINGLE_POOL.slice(12, 18), rng).slice(0, 2);
+
+    const selectedSingles = shuffleWithRng([...blockA, ...blockB, ...blockC], rng).map((item) => {
+      const indexedOpts = item.options.map((text, idx) => ({ text, isCorrect: idx === item.correct }));
+      const shuffledOpts = shuffleWithRng(indexedOpts, rng);
+      return {
+        type: "single",
+        points: 1,
+        goal: item.goal,
+        q: item.q,
+        options: shuffledOpts
+      };
+    });
+
+    const selectedMatches = shuffleWithRng(MATCH_POOL, rng).slice(0, 2).map((item) => {
+      const leftOrder = shuffleWithRng(item.pairs.map((p, idx) => ({ idx, text: p.left })), rng);
+      const rightOrder = shuffleWithRng(item.pairs.map((p, idx) => ({ idx, text: p.right })), rng);
+      return {
+        type: "match",
+        points: 2,
+        goal: item.goal,
+        q: item.q,
+        pairs: item.pairs,
+        leftOrder,
+        rightOrder
+      };
+    });
+
+    activeQuestions = [...selectedSingles, ...selectedMatches];
+
+    renderQuestions();
+
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+    document.getElementById("topbar").classList.remove("hidden");
+    document.getElementById("topStudentInfo").textContent = `${rawName} (${studentClass})`;
+    document.getElementById("topVariantInfo").textContent = `Вариант: ${variantCode}`;
+
+    testStarted = true;
+    startTimer();
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById("questionsContainer");
+    container.innerHTML = "";
+
+    activeQuestions.forEach((item, qIdx) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      let innerHTML = `
+        <div class="q-header">
+          <span class="q-num">Задание ${qIdx + 1} из ${activeQuestions.length}</span>
+          <span class="q-pts">Цель ${item.goal} • ${item.points} ${item.points === 1 ? "балл" : "балла"}</span>
+        </div>
+        <div class="q-text">${item.q}</div>
+      `;
+
+      if (item.type === "single") {
+        item.options.forEach((opt, oIdx) => {
+          innerHTML += `
+            <label class="option-item">
+              <input type="radio" name="q_${qIdx}" value="${oIdx}" />
+              <span>${opt.text}</span>
+            </label>
+          `;
+        });
+      } else if (item.type === "match") {
+        item.leftOrder.forEach((leftObj, rowIdx) => {
+          let selectOptions = `<option value="">— Выберите соответствие —</option>`;
+          item.rightOrder.forEach((rightObj) => {
+            selectOptions += `<option value="${rightObj.idx}">${rightObj.text}</option>`;
+          });
+          innerHTML += `
+            <div class="match-row">
+              <div><strong>${rowIdx + 1}.</strong> ${leftObj.text}</div>
+              <div>
+                <select id="match_${qIdx}_${leftObj.idx}">
+                  ${selectOptions}
+                </select>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      card.innerHTML = innerHTML;
+      container.appendChild(card);
+    });
+  }
+
+  function startTimer() {
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      secondsLeft--;
+      updateTimerDisplay();
+      if (secondsLeft <= 0) {
+        clearInterval(timerInterval);
+        finishTest(true);
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    const el = document.getElementById("timerDisplay");
+    el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    if (secondsLeft <= 120) {
+      el.classList.add("danger");
+    }
+  }
+
+  async function sendResultsToGoogle(payload) {
+    const statusBox = document.getElementById("syncStatusBox");
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      statusBox.textContent = "Результаты успешно отправлены в Google Таблицу учителя.";
+      statusBox.classList.add("sync-ok");
+    } catch (err) {
+      statusBox.textContent = "Ошибка отправки в сеть (проверьте интернет и покажите экран учителю).";
+      statusBox.classList.add("sync-err");
+    }
+  }
+
+  function finishTest(isTimeout) {
+    if (testFinished) return;
+
+    if (!isTimeout) {
+      const ok = confirm("Вы уверены, что хотите завершить СОР и отправить ответы учителю?");
+      if (!ok) return;
+    }
+
+    testFinished = true;
+    clearInterval(timerInterval);
+
+    let totalScore = 0;
+    const summaryParts = [];
+    const reviewContainer = document.getElementById("reviewContainer");
+    reviewContainer.innerHTML = "";
+
+    activeQuestions.forEach((item, qIdx) => {
+      let earned = 0;
+      let detailText = "";
+
+      if (item.type === "single") {
+        const checked = document.querySelector(`input[name="q_${qIdx}"]:checked`);
+        const chosenIdx = checked ? parseInt(checked.value, 10) : -1;
+        const correctOpt = item.options.find((o) => o.isCorrect);
+
+        if (chosenIdx !== -1 && item.options[chosenIdx].isCorrect) {
+          earned = 1;
+          detailText = `Ваш ответ: <strong>${item.options[chosenIdx].text}</strong> — верно (+1 балл).`;
+        } else {
+          const userStr = chosenIdx !== -1 ? item.options[chosenIdx].text : "Ответ не выбран";
+          detailText = `Ваш ответ: <strong>${userStr}</strong>.<br>Правильный ответ: <strong>${correctOpt.text}</strong> (0 баллов).`;
+        }
+      } else if (item.type === "match") {
+        let correctPairsCount = 0;
+        const totalPairs = item.pairs.length;
+
+        item.pairs.forEach((pair, pIdx) => {
+          const sel = document.getElementById(`match_${qIdx}_${pIdx}`);
+          if (sel && sel.value !== "" && parseInt(sel.value, 10) === pIdx) {
+            correctPairsCount++;
+          }
+        });
+
+        if (correctPairsCount === totalPairs) {
+          earned = 2;
+        } else if (correctPairsCount >= 2) {
+          earned = 1;
+        } else {
+          earned = 0;
+        }
+
+        const correctList = item.pairs.map((p) => `${p.left} → ${p.right}`).join("; ");
+        detailText = `Верно сопоставлено пар: <strong>${correctPairsCount} из ${totalPairs}</strong> (+${earned} из 2 баллов).<br>Эталон: ${correctList}`;
+      }
+
+      totalScore += earned;
+      summaryParts.push(`№${qIdx + 1}(${item.goal}): ${earned}/${item.points}`);
+
+      const revDiv = document.createElement("div");
+      revDiv.className = "review-item " + (earned === item.points ? "review-ok" : "review-bad");
+      revDiv.innerHTML = `
+        <div><strong>Задание ${qIdx + 1} (${earned} / ${item.points} б.):</strong> ${item.q}</div>
+        <div style="margin-top: 6px; font-size: 0.93rem;">${detailText}</div>
+      `;
+      reviewContainer.appendChild(revDiv);
+    });
+
+    const rawName = document.getElementById("studentName").value.trim();
+    const studentClass = document.getElementById("studentClass").value;
+    const nowStr = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+
+    document.getElementById("quizScreen").classList.add("hidden");
+    document.getElementById("topbar").classList.add("hidden");
+    document.getElementById("resultScreen").classList.remove("hidden");
+
+    document.getElementById("resultMeta").textContent =
+      `Ученик: ${rawName} • Класс: ${studentClass} • Вариант: ${variantCode} • Завершено в ${nowStr}` +
+      (isTimeout ? " (время истекло)" : "");
+
+    document.getElementById("finalScoreText").textContent = `${totalScore} / 10 баллов`;
+    document.getElementById("finalPercentText").textContent = `${totalScore * 10}% выполнения`;
+
+    const cheatBox = document.getElementById("cheatWarningBox");
+    if (cheatCount > 0) {
+      cheatBox.classList.remove("hidden");
+      cheatBox.textContent = `Внимание учителя: за время работы зафиксировано переключений вкладок / попыток копирования: ${cheatCount}.`;
+    } else {
+      cheatBox.classList.add("hidden");
+    }
+
+    document.getElementById("sessionHash").textContent =
+      `Код протокола: ${variantCode}-${totalScore}-${cheatCount}-${Date.now().toString(36).toUpperCase()}`;
+
+    sendResultsToGoogle({
+      studentName: rawName,
+      studentClass: studentClass,
+      variant: variantCode,
+      score: totalScore,
+      maxScore: 10,
+      percent: totalScore * 10,
+      cheatCount: cheatCount,
+      timeout: isTimeout,
+      details: summaryParts.join("; ")
+    });
+  }
+</script>
+</body>
+</html>
